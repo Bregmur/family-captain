@@ -72,6 +72,22 @@ a {
     border-color: #fff;
 }
 
+.site-nav .nav-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.site-nav .nav-cta-note {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.35);
+    text-align: right;
+    white-space: nowrap;
+}
+
 /* ============================================================
    HERO / SCENE STAGE
    ============================================================ */
@@ -420,6 +436,26 @@ a {
     text-transform: uppercase;
     color: #2b7bb0;
     margin-bottom: 10px;
+}
+
+/* Folyamatjelző a kérdéseknél -- a showQuestion() a kitöltő tényleges
+   útvonala (a feltételes 2/3. kérdést is figyelembe véve) alapján frissíti
+   a szélességét és az eyebrow "N/M. kérdés" szövegét. */
+.quiz-progress {
+    width: 100%;
+    height: 5px;
+    background: #e3edf3;
+    border-radius: 50px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.quiz-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2b7bb0, #4fa8d8);
+    border-radius: 50px;
+    transition: width 0.5s ease;
 }
 
 .question-box h2 {
@@ -784,6 +820,86 @@ footer a:hover {
     font-weight: 600;
 }
 
+/* ============================================================
+   SUCCESS OVERLAY (contact.html, sikeres küldés után)
+   ============================================================ */
+
+.success-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background: linear-gradient(160deg, #0f2834 0%, #1f3b4d 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    text-align: center;
+    padding: 20px;
+}
+
+.success-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.success-checkmark {
+    width: 110px;
+    height: 110px;
+}
+
+.success-checkmark svg {
+    width: 100%;
+    height: 100%;
+}
+
+.success-checkmark-circle {
+    stroke: #4caf50;
+    stroke-width: 3;
+    stroke-dasharray: 152;
+    stroke-dashoffset: 152;
+}
+
+.success-checkmark-check {
+    stroke: #4caf50;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+}
+
+.success-overlay.visible .success-checkmark-circle {
+    animation: successCircle 0.6s ease forwards;
+}
+
+.success-overlay.visible .success-checkmark-check {
+    animation: successCheck 0.4s ease 0.55s forwards;
+}
+
+@keyframes successCircle {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes successCheck {
+    to { stroke-dashoffset: 0; }
+}
+
+.success-overlay-text {
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: 700;
+    max-width: 340px;
+}
+
+.success-overlay-subtext {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.95rem;
+}
+
 /* A checkbox + label row for the GDPR consent tickbox on the contact form --
    sits above the submit button, same form gap as the other fields. */
 .consent-row {
@@ -993,6 +1109,13 @@ footer a:hover {
         padding: 8px 16px;
         font-size: 0.85rem;
         white-space: nowrap;
+    }
+
+    /* A rövid kedvcsináló felirat csak desktopon fér el a nav alatt anélkül,
+       hogy a lenti (fixen pozícionált) intro-blokkal ütközne -- mobilon
+       elrejtjük. */
+    .site-nav .nav-cta-note {
+        display: none;
     }
 
     /* The hero shrinks to a band across the top (like the contact page's
@@ -1289,6 +1412,10 @@ footer a:hover {
 
     .site-nav {
         padding: 10px 5%;
+    }
+
+    .site-nav .nav-cta-note {
+        display: none;
     }
 
     /* Same idea as the portrait breakpoint above: shrink the hero to a band

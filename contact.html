@@ -49,8 +49,22 @@
 
             <button type="submit" class="pill-button" style="align-self:flex-start;">Küldés</button>
         </form>
-        <p id="formNote">Köszönjük! Hamarosan felvesszük veled a kapcsolatot.</p>
+        <p id="formNote"></p>
     </div>
+</div>
+
+<!-- Sikeres küldés után ez az overlay takarja el a teljes képernyőt egy
+     nagy, zölden berajzolódó pipával, majd pár másodperc múlva automatikusan
+     visszanavigál a főoldalra -- lásd a #contactForm submit-kezelőjét. -->
+<div class="success-overlay" id="successOverlay" role="status" aria-live="polite">
+    <div class="success-checkmark">
+        <svg viewBox="0 0 52 52">
+            <circle class="success-checkmark-circle" cx="26" cy="26" r="24" fill="none"/>
+            <path class="success-checkmark-check" fill="none" d="M14 27l7 7 16-16"/>
+        </svg>
+    </div>
+    <p class="success-overlay-text">Köszönjük, Kapitány! Megkaptuk a hajód adatait. Szakértőnk 2 munkanapon belül telefonon keresni fog, hogy átbeszéljétek a megerősítési tervet.</p>
+    <p class="success-overlay-subtext">Irányítunk vissza a főoldalra…</p>
 </div>
 
 <footer>
@@ -113,15 +127,17 @@ document.getElementById('contactForm').addEventListener('submit', async function
         const result = await response.json();
 
         if (result.success) {
-            formNote.textContent = 'Köszönjük! Hamarosan felvesszük veled a kapcsolatot.';
-            formNote.style.color = '';
-            formNote.style.display = 'block';
             form.reset();
             try {
                 sessionStorage.removeItem('familyCaptainQuizSummary');
             } catch (err) {
                 // nem gond, ha nem törölhető
             }
+            document.getElementById('successOverlay').classList.add('visible');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 2600);
+            return;
         } else {
             throw new Error(result.message || 'Ismeretlen hiba történt.');
         }

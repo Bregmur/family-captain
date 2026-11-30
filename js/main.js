@@ -93,7 +93,7 @@ const questions = [
         id: "events",
         label: "5. kérdés",
         question: "Milyen váratlan esemény NEM történhet veled?",
-        hint: "Több válasz is kiválasztható. Amit nem jelölsz meg, azt a hajó még mindig kockázatként viszi -- ha egyik sem igaz rád, hagyd üresen a listát.",
+        hint: "Több válasz is kiválasztható. Amit nem jelölsz meg, azt a hajó még mindig kockázatként viszi - ha egyik sem igaz rád, hagyd üresen a listát.",
         multi: true,
         // A kérdés megfordítva teszi fel ("NEM történhet veled?"), tehát a
         // kiválasztott válaszok a KIZÁRT veszélyeket jelentik, nem a
@@ -106,10 +106,10 @@ const questions = [
         invertScoring: true,
         answers: [
             { text: "Közúti, otthoni vagy munkahelyi baleset", points: 2 },
-            { text: "Szívinfarktus (stroke)", points: 3 },
+            { text: "Szívinfarktus vagy stroke", points: 3 },
             { text: "Daganatos diagnózis", points: 3 },
             { text: "Egy reggeli rosszullétből komoly diagnózis", points: 3 },
-            { text: "Porckorong sérv (beállt derék)", points: 1 },
+            { text: "Porckorongsérv (beállt derék)", points: 1 },
             { text: "Tervezett műtét utáni komolyabb komplikáció", points: 2 },
             { text: "Gyermekkel vagy közeli hozzátartozóval kapcsolatos krízis", points: 2 }
         ]
@@ -131,16 +131,19 @@ const questions = [
         label: "7. kérdés",
         question: "Ha a legrosszabb történne meg veled, vagyis hogy nem mész többet haza, mennyi ideig szeretnéd a családod anyagilag biztonságban tudni?",
         answers: [
-            { text: "10 év", points: 1 },
-            { text: "15 év", points: 2 },
-            { text: "20 év", points: 3 },
-            { text: "25 év", points: 4 }
+            { text: "1 év", points: 1 },
+            { text: "2 év", points: 2 },
+            { text: "5 év", points: 3 },
+            { text: "10 év", points: 4 },
+            { text: "15 év", points: 5 },
+            { text: "20 év", points: 6 },
+            { text: "25 év", points: 7 }
         ]
     },
     {
         id: "safetyNet",
         label: "8. kérdés",
-        question: "Van-e a családnak hosszútávú pénzügyi, biztonsági hálója?",
+        question: "Van-e a családnak hosszú távú pénzügyi, biztonsági hálója?",
         answers: [
             { text: "Van", points: 0 },
             { text: "Van, de szeretném átnézni, hogy a mai igényeinket is szolgálja-e", points: 1 },
@@ -187,7 +190,7 @@ const TIERS = [
     {
         key: "danger",
         threshold: 0.75,
-        title: "KOCKÁZATOS!",
+        title: "A hajótest jelenleg védtelen",
         status: "Azonnali cselekvés szükséges.",
         summary: "A hajód komoly terhet visz, családi védőháló nélkül. Ha most jönne a vihar, a családod védtelenül nézne szembe vele. Egy szakértői konzultáció most a legfontosabb lépés."
     }
@@ -246,6 +249,7 @@ const introEl = document.getElementById("intro");
 const quizEl = document.getElementById("quiz");
 const questionEl = document.getElementById("question");
 const questionEyebrowEl = document.getElementById("questionEyebrow");
+const quizProgressFillEl = document.getElementById("quizProgressFill");
 const answersEl = document.getElementById("answers");
 const startButton = document.getElementById("startButton");
 
@@ -450,10 +454,25 @@ function advance(pointsToAdd, flagUpdate) {
     }, 2000);
 }
 
+// A kérdések folyamatjelzője ("N/M. kérdés") mindig a kitöltő TÉNYLEGES
+// útvonala alapján számol -- a feltételes 2/3. (kidsImportance) kérdés csak
+// akkor kerül bele az M (összes lépés) számba, ha a kitöltő már jelezte,
+// hogy van gyermeke (state.kids === true), így a szám sosem téves, akár a
+// kvíz legelején, akár a feltételes kérdés után vagyunk.
+function visibleQuestions() {
+    return questions.filter(q => !q.showIf || q.showIf(state));
+}
+
 function showQuestion() {
     const current = questions[currentQuestion];
 
-    questionEyebrowEl.textContent = current.label;
+    const applicable = visibleQuestions();
+    const stepNumber = applicable.indexOf(current) + 1;
+    const totalSteps = applicable.length;
+    questionEyebrowEl.textContent = `${stepNumber}/${totalSteps}. kérdés`;
+    if (quizProgressFillEl) {
+        quizProgressFillEl.style.width = `${(stepNumber / totalSteps) * 100}%`;
+    }
     questionEl.textContent = current.question;
     answersEl.innerHTML = "";
 
@@ -581,7 +600,7 @@ function buildRisksHtml() {
     if (risks.length === 0) {
         return `
             <div class="result-risks">
-                <p class="result-risks-cta">Konkrét veszélyt most nem jelöltél meg, de egyetlen váratlan hullám -- egy baleset, egy komolyabb diagnózis -- is megingathatja a hajót. Egy rövid, kötelezettség nélküli konzultáción pontosan átláthatod, mire kell felkészülnöd.</p>
+                <p class="result-risks-cta">Konkrét veszélyt most nem jelöltél meg, de egyetlen váratlan hullám - egy baleset, egy komolyabb diagnózis - is megingathatja a hajót. Egy rövid, kötelezettség nélküli konzultáción pontosan átláthatod, mire kell felkészülnöd.</p>
             </div>
         `;
     }
@@ -591,7 +610,7 @@ function buildRisksHtml() {
         <div class="result-risks">
             <p class="result-risks-label">Te ezeket a veszélyeket jelölted meg, amelyek bármikor megdönthetik a hajót:</p>
             <ul class="result-risks-list">${items}</ul>
-            <p class="result-risks-cta">Ha ezek közül csak egy is bekövetkezne, a családod anyagi biztonsága azonnal veszélybe kerülne. Egy szakértő tanácsadó pontosan ezekre a kockázatokra tud személyre szabott, kötelezettség nélküli megoldást javasolni -- most van itt az idő, hogy megerősítsd a hajótestet.</p>
+            <p class="result-risks-cta">Ha ezek közül csak egy is bekövetkezne, a családod anyagi biztonsága azonnal veszélybe kerülne. Egy szakértő tanácsadó pontosan ezekre a kockázatokra tud személyre szabott, kötelezettség nélküli megoldást javasolni - most van itt az idő, hogy megerősítsd a hajótestet.</p>
         </div>
     `;
 }
@@ -620,7 +639,7 @@ function showSummary() {
             ${buildRisksHtml()}
             <p class="result-score">Felelősségi pontszám: <strong>${totalPoints}</strong> / ${MAX_POINTS}</p>
             <div class="result-actions">
-                <a href="contact.html" class="pill-button">Kérek konzultációt</a>
+                <a href="contact.html" class="pill-button">Tervezzük meg a hajó védelmét</a>
                 <a href="index.html" class="pill-button secondary">Újra kezdem</a>
             </div>
         </div>

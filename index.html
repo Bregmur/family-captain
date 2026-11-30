@@ -11,7 +11,10 @@
 
     <nav class="site-nav">
         <div class="brand"><span class="wheel">⚓</span> A Család Kapitánya</div>
-        <a class="nav-link" href="contact.html">Kérj konzultációt</a>
+        <div class="nav-cta">
+            <a class="nav-link" href="contact.html">Kérj konzultációt</a>
+            <span class="nav-cta-note">Díjmentes, kötelezettségmentes szakértői javaslat</span>
+        </div>
     </nav>
 
     <!-- STAGE: hero image + the quiz panel sit stacked visually on desktop
@@ -56,6 +59,7 @@
             <!-- QUIZ -->
             <div id="quiz" class="question-overlay hidden">
                 <div class="question-box">
+                    <div class="quiz-progress"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
                     <span class="eyebrow" id="questionEyebrow"></span>
                     <h2 id="question"></h2>
                     <div id="answers"></div>
