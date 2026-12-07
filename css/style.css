@@ -869,12 +869,13 @@ footer a:hover {
     gap: 20px;
     /* Alapértelmezetten (ha a JS nem állít be --success-bg-image-t) csak a
        navy színátmenet látszik, mint eddig. Ha van beállítva kép (a kitöltő
-       saját, tiszta időjárású legénység-jelenete -- lásd contact.html), az a
-       színátmenet MÖGÖTT jelenik meg, a színátmenet pedig átlátszóvá válva
-       sötét "scrim"-ként biztosítja a szöveg olvashatóságát felette. */
+       saját, tiszta időjárású legénység-jelenete -- lásd contact.html), az
+       most már JÓL LÁTHATÓ háttérként jelenik meg -- csak egy nagyon enyhe,
+       hangulati sötétítés kerül rá, a tényleges olvashatóságot a lenti
+       .success-overlay-card scrim-doboza adja, nem ez a réteg. */
     background-color: #142c38;
     background-image:
-        linear-gradient(160deg, rgba(15, 40, 52, 0.84) 0%, rgba(31, 59, 77, 0.88) 100%),
+        linear-gradient(180deg, rgba(10, 24, 32, 0.22) 0%, rgba(10, 24, 32, 0.4) 100%),
         var(--success-bg-image, none);
     background-size: cover;
     background-position: center;
@@ -889,6 +890,24 @@ footer a:hover {
 .success-overlay.visible {
     opacity: 1;
     pointer-events: auto;
+}
+
+/* A tényleges olvashatóságot biztosító, félig átlátszó sötét "kártya" a
+   pipa + szöveg körül -- így a mögötte lévő napos családi jelenet jól
+   látható marad az overlay nagy részén, a szöveg pedig a kártyán belül
+   mindig olvasható, függetlenül attól, milyen fényes/sötét a fotó épp azon
+   a részen. Ugyanaz a vizuális elv, mint a mobil `.intro` scrim-jénél. */
+.success-overlay-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    max-width: 420px;
+    padding: 36px 32px;
+    border-radius: 20px;
+    background: rgba(8, 20, 30, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
 }
 
 .success-checkmark {

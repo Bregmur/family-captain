@@ -57,14 +57,16 @@
      nagy, zölden berajzolódó pipával, majd pár másodperc múlva automatikusan
      visszanavigál a főoldalra -- lásd a #contactForm submit-kezelőjét. -->
 <div class="success-overlay" id="successOverlay" role="status" aria-live="polite">
-    <div class="success-checkmark">
-        <svg viewBox="0 0 52 52">
-            <circle class="success-checkmark-circle" cx="26" cy="26" r="24" fill="none"/>
-            <path class="success-checkmark-check" fill="none" d="M14 27l7 7 16-16"/>
-        </svg>
+    <div class="success-overlay-card">
+        <div class="success-checkmark">
+            <svg viewBox="0 0 52 52">
+                <circle class="success-checkmark-circle" cx="26" cy="26" r="24" fill="none"/>
+                <path class="success-checkmark-check" fill="none" d="M14 27l7 7 16-16"/>
+            </svg>
+        </div>
+        <p class="success-overlay-text">Köszönjük, Kapitány! Megkaptuk a hajód adatait. Szakértőnk 24 órán belül telefonon keresni fog, hogy átbeszéljétek a megerősítési tervet.</p>
+        <p class="success-overlay-subtext">Irányítunk vissza a főoldalra…</p>
     </div>
-    <p class="success-overlay-text">Köszönjük, Kapitány! Megkaptuk a hajód adatait. Szakértőnk 24 órán belül telefonon keresni fog, hogy átbeszéljétek a megerősítési tervet.</p>
-    <p class="success-overlay-subtext">Irányítunk vissza a főoldalra…</p>
 </div>
 
 <footer>
@@ -95,14 +97,23 @@ function readSavedCrew() {
     }
 }
 
+// FONTOS: a visszatérési érték szándékosan TELJES (abszolút) URL, nem relatív
+// útvonal. Ennek oka, hogy a --success-bg-image egy CSS egyéni tulajdonság,
+// amit a külső css/style.css fájlban lévő var() hivatkozás olvas ki -- egy
+// relatív url() egy ilyen egyéni tulajdonságban a stíluslap SAJÁT könyvtárához
+// (css/) képest oldódna fel, nem a contact.html-hez képest, ami egy nem
+// létező "css/images/scenes/..." útvonalra mutatott volna (ezért volt üres,
+// sötét háttér a visszaigazoló ablaknál, kép nélkül). Az abszolút URL ezt a
+// kétértelműséget teljesen kiküszöböli.
 function crewSceneUrl(crew, weather) {
     const s = crew.spouse ? 1 : 0;
     const k = crew.dependent === 'kids' ? 3 : (crew.dependent === 'baby' ? 'baby' : 0);
-    return `images/scenes/crew-${crew.gender}-${s}-${k}-${weather}.jpg`;
+    const relPath = `images/scenes/crew-${crew.gender}-${s}-${k}-${weather}.jpg`;
+    return new URL(relPath, document.baseURI).href;
 }
 
 const savedCrew = readSavedCrew();
-const DEFAULT_SCENE_URL = 'images/scenes/crew-ferfi-1-3-calm.jpg';
+const DEFAULT_SCENE_URL = new URL('images/scenes/crew-ferfi-1-3-calm.jpg', document.baseURI).href;
 
 // A fő (contact-hero) háttér: ugyanaz a jelenet, amit a kitöltő a kvíz
 // VÉGÉN, az eredményénél ténylegesen látott (a saját legénysége + a
