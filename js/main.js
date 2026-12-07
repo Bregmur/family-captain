@@ -661,13 +661,21 @@ function showSummary() {
 
     // A legénység összetételét (nem/társ/gyerek -- az időjárás NÉLKÜL) is
     // elmentjük -- a contact.html a sikeres beküldés utáni visszaigazoló
-    // képernyőn ez alapján választja ki a kitöltő saját legénységét mutató,
-    // de mindig TISZTA (calm) időjárású jelenetképet.
+    // képernyőn ez alapján választja ki a kitöltő saját legénységét: a fő
+    // (contact-hero) háttérhez a TÉNYLEGES, kvíz végi időjárással (ugyanúgy
+    // kiszámolva, mint az updateRisk() a jelenet-váltáshoz), a sikeres
+    // beküldés utáni visszaigazoló ablakhoz viszont mindig a TISZTA (calm)
+    // változattal -- lásd contact.html.
     try {
+        const dependent = currentDependent();
+        const weatherPct = pct + (state.mortgageStress ? MORTGAGE_WEATHER_BONUS : 0);
+        const rawWeatherIdx = weatherIndexForPct(weatherPct);
+        const weatherIdx = Math.min(rawWeatherIdx, maxWeatherForCrew(state.spouse, dependent));
         sessionStorage.setItem("familyCaptainCrew", JSON.stringify({
             gender: state.gender,
             spouse: state.spouse,
-            dependent: currentDependent()
+            dependent: dependent,
+            weather: WEATHER_KEYS[weatherIdx]
         }));
     } catch (err) {
         // nem gond, ha nem menthető -- a contact.html ilyenkor egy alapértelmezett
