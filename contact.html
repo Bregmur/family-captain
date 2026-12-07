@@ -68,6 +68,7 @@
 </div>
 
 <footer>
+    <p class="advisor-note">Vele fogsz beszélgetni: Trabak-Horváth Gábor, MNB azonosító: 225032700180</p>
     <p>&copy; 2026 A Család Kapitánya</p>
     <p>
         <a href="index.html">Vissza a teszthez</a> |
@@ -77,6 +78,37 @@
 </footer>
 
 <script>
+// A sikeres küldés utáni visszaigazoló képernyő (lásd lentebb) a kitöltő
+// saját legénységét (nem/társ/gyerek -- a kvíz alatt elmentve, lásd
+// js/main.js showSummary()) mutatja, de mindig TISZTA (calm) időjárással,
+// függetlenül attól, milyen vihar jelent meg a kvíz végén. Ha a kitöltő kvíz
+// nélkül, közvetlenül nyitotta meg ezt az oldalt, nincs mentett legénység --
+// ilyenkor a kezdőlapon is alapértelmezettként használt családi jelenetre
+// esünk vissza.
+function buildCalmCrewSceneUrl() {
+    const fallback = 'images/scenes/crew-ferfi-1-3-calm.jpg';
+    try {
+        const raw = sessionStorage.getItem('familyCaptainCrew');
+        if (!raw) return fallback;
+        const crew = JSON.parse(raw);
+        if (!crew || (crew.gender !== 'ferfi' && crew.gender !== 'no')) return fallback;
+        const s = crew.spouse ? 1 : 0;
+        const k = crew.dependent === 'kids' ? 3 : (crew.dependent === 'baby' ? 'baby' : 0);
+        return `images/scenes/crew-${crew.gender}-${s}-${k}-calm.jpg`;
+    } catch (err) {
+        return fallback;
+    }
+}
+
+try {
+    document.getElementById('successOverlay').style.setProperty(
+        '--success-bg-image',
+        `url('${buildCalmCrewSceneUrl()}')`
+    );
+} catch (err) {
+    // nem gond -- az overlay ekkor is a sima navy színátmenettel jelenik meg
+}
+
 document.getElementById('contactForm').addEventListener('submit', async function (e) {
     e.preventDefault();
 
@@ -136,7 +168,7 @@ document.getElementById('contactForm').addEventListener('submit', async function
             document.getElementById('successOverlay').classList.add('visible');
             setTimeout(() => {
                 window.location.href = 'index.html';
-            }, 2600);
+            }, 5200);
             return;
         } else {
             throw new Error(result.message || 'Ismeretlen hiba történt.');

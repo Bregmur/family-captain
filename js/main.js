@@ -70,7 +70,7 @@ const questions = [
             // pillanatában a horizontot is beborítja (lásd
             // MORTGAGE_WEATHER_BONUS és a weatherBoost kezelése lentebb),
             // nem csak az általános kockázati pontszámot növeli.
-            { text: "Igen, de sajnos hitellel terhelt", points: 3, weatherBoost: true },
+            { text: "Igen, de hitellel terhelt", points: 3, weatherBoost: true },
             { text: "Nincs, de tervben van, és kelleni fog a hitel hozzá", points: 3, weatherBoost: true },
             { text: "Soha nem is lesz, maradunk az albérletnél", points: 2 }
         ]
@@ -145,7 +145,7 @@ const questions = [
         label: "8. kérdés",
         question: "Van-e a családnak hosszú távú pénzügyi, biztonsági hálója?",
         answers: [
-            { text: "Van", points: 0 },
+            { text: "Van, és pontosan tudom milyen élethelyzetekben milyen segítségre számíthatok", points: -2 },
             { text: "Van, de szeretném átnézni, hogy a mai igényeinket is szolgálja-e", points: 1 },
             { text: "Nincs, de szeretnék", points: 3 },
             { text: "Nincs, de jó lenne átbeszélni egy szakértővel", points: 3 },
@@ -190,8 +190,8 @@ const TIERS = [
     {
         key: "danger",
         threshold: 0.75,
-        title: "A hajótest jelenleg védtelen",
-        status: "Azonnali cselekvés szükséges.",
+        title: "Magas kockázati kitettség!",
+        status: "Érdemes szakértővel áttekinteni a család védelmét.",
         summary: "A hajód komoly terhet visz, családi védőháló nélkül. Ha most jönne a vihar, a családod védtelenül nézne szembe vele. Egy szakértői konzultáció most a legfontosabb lépés."
     }
 ];
@@ -427,7 +427,9 @@ function nextApplicableIndex(fromIndex) {
 // a háttérben), majd a következő (vagy a feltétel miatt kihagyott utáni)
 // kérdés, illetve az összegzés megjelenítése.
 function advance(pointsToAdd, flagUpdate) {
-    totalPoints += pointsToAdd;
+    // Soha ne menjen 0 alá -- a biztonsági háló ("Van, és pontosan tudom...")
+    // negatív pontot ad, de a mutató nem csúszhat a skála alá.
+    totalPoints = Math.max(0, totalPoints + pointsToAdd);
     if (flagUpdate) flagUpdate();
 
     quizEl.classList.add("card-hidden");
@@ -590,6 +592,32 @@ function buildQuizSummaryText() {
     return lines.join("\n\n");
 }
 
+// A 9. kérdésnél (horizon) kiválasztott időtávot visszaköszönti az
+// összegzésben, személyesebbé téve az eredményt -- pl. "15 év" ->
+// "A célod: 15 évnyi teljes anyagi biztonság a családnak".
+function buildGoalHtml() {
+    const horizonAnswer = selectedAnswers.horizon;
+    if (!horizonAnswer) return "";
+
+    const goalText = horizonAnswer.replace(/ év$/, " évnyi");
+    return `<p class="result-goal">A célod: <strong>${goalText}</strong> teljes anyagi biztonság a családnak</p>`;
+}
+
+// Ha a kitöltő a 8. kérdésnél (safetyNet) jelezte, hogy már van valamilyen
+// biztonsági hálója ("Van, ..." kezdetű válasz), ezt elismerő, de a
+// felülvizsgálatra ösztönző szöveggel nyugtázzuk -- pozitív felhangja miatt
+// a kockázati lista (buildRisksHtml) elé kerül az összegzésben.
+function buildSafetyNetHtml() {
+    const answer = selectedAnswers.safetyNet;
+    if (!answer || !answer.startsWith("Van")) return "";
+
+    return `
+        <div class="result-safetynet">
+            <p>Kapitány, dicséretes, hogy már gondoskodtál a család védelméről! Nézzük át díjmentesen, hogy a meglévő védelmed valóban fedezi-e a mostani családi terheket!</p>
+        </div>
+    `;
+}
+
 // A kiválasztott veszélyeket (5. kérdés, "events") egy rövid, a
 // konzultáció felé vezető blokká alakítja. Ha a kitöltő nem jelölt meg
 // semmit, egy általánosabb, de ugyanúgy a konzultációra sarkalló szöveget
@@ -631,11 +659,28 @@ function showSummary() {
         // form enélkül is simán működik, csak a válaszok nem csatolódnak.
     }
 
+    // A legénység összetételét (nem/társ/gyerek -- az időjárás NÉLKÜL) is
+    // elmentjük -- a contact.html a sikeres beküldés utáni visszaigazoló
+    // képernyőn ez alapján választja ki a kitöltő saját legénységét mutató,
+    // de mindig TISZTA (calm) időjárású jelenetképet.
+    try {
+        sessionStorage.setItem("familyCaptainCrew", JSON.stringify({
+            gender: state.gender,
+            spouse: state.spouse,
+            dependent: currentDependent()
+        }));
+    } catch (err) {
+        // nem gond, ha nem menthető -- a contact.html ilyenkor egy alapértelmezett
+        // jelenetképre esik vissza.
+    }
+
     quizEl.querySelector(".question-box").outerHTML = `
         <div class="question-box result">
             <span class="result-tier ${tier.key}">${tier.title}</span>
             <h2>A hajód eredménye</h2>
             <p class="result-summary">${tier.summary}</p>
+            ${buildGoalHtml()}
+            ${buildSafetyNetHtml()}
             ${buildRisksHtml()}
             <p class="result-score">Felelősségi pontszám: <strong>${totalPoints}</strong> / ${MAX_POINTS}</p>
             <div class="result-actions">

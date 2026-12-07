@@ -587,6 +587,32 @@ a {
     font-size: 1.02rem;
 }
 
+.question-box.result .result-goal {
+    color: #1f3b4d;
+    font-size: 1.02rem;
+    margin: 0 0 18px;
+    padding: 12px 16px;
+    background: #eef4f8;
+    border-left: 4px solid #2f6690;
+    border-radius: 8px;
+}
+
+.question-box.result .result-safetynet {
+    background: #e3f6df;
+    border: 1px solid #c8e6c0;
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 22px;
+    text-align: left;
+}
+
+.question-box.result .result-safetynet p {
+    margin: 0;
+    color: #2f6b36;
+    line-height: 1.6;
+    font-weight: 600;
+}
+
 .question-box.result .result-risks {
     background: #f4f8fb;
     border: 1px solid #dce6ec;
@@ -744,6 +770,14 @@ footer a {
     margin: 0 10px;
 }
 
+footer .advisor-note {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin: 0 0 12px;
+    opacity: 0.95;
+}
+
 footer a:hover {
     text-decoration: underline;
 }
@@ -833,7 +867,18 @@ footer a:hover {
     align-items: center;
     justify-content: center;
     gap: 20px;
-    background: linear-gradient(160deg, #0f2834 0%, #1f3b4d 100%);
+    /* Alapértelmezetten (ha a JS nem állít be --success-bg-image-t) csak a
+       navy színátmenet látszik, mint eddig. Ha van beállítva kép (a kitöltő
+       saját, tiszta időjárású legénység-jelenete -- lásd contact.html), az a
+       színátmenet MÖGÖTT jelenik meg, a színátmenet pedig átlátszóvá válva
+       sötét "scrim"-ként biztosítja a szöveg olvashatóságát felette. */
+    background-color: #142c38;
+    background-image:
+        linear-gradient(160deg, rgba(15, 40, 52, 0.84) 0%, rgba(31, 59, 77, 0.88) 100%),
+        var(--success-bg-image, none);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.4s ease;
